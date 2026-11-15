@@ -1,6 +1,7 @@
 import { list, p, tip, type Block } from './blocks';
 import { tabFrom } from './guitarLib';
 import { PD_PIECES } from './pieces';
+import { LINK_ONLY, SONG_CARDS, type Section } from './songCards';
 
 /**
  * Pieces for the fingerstyle track. Chords were cross-checked across several chord sites
@@ -15,6 +16,8 @@ export interface Song {
   status: 'verified' | 'link';
   /** For full pieces: how hard, 1 (first pieces) to 5 (concert pieces). */
   level?: number;
+  /** Song cards: the sections and their chords (progress is kept per section). */
+  sections?: Section[];
   key: string;
   capo?: number;
   how: string; // strum / fingerpick summary
@@ -133,6 +136,8 @@ export const SONGS: Song[] = [
     ],
   },
   ...PD_PIECES,
+  ...SONG_CARDS,
+  ...LINK_ONLY,
 ];
 
 export const SONG_BY_ID: Record<string, Song> = Object.fromEntries(SONGS.map((s) => [s.id, s]));

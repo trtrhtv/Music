@@ -10,7 +10,7 @@ export function PiecesButton() {
   return (
     <button className="lesson-row open" onClick={() => go('songs')}>
       <span className="lr-badge">🎼</span>
-      <span className="lr-title">יצירות מלאות<br /><small className="muted">רומנסה, טארגה, באך ועוד – כל יצירה במלואה, ובדיקת נגינה במיקרופון</small></span>
+      <span className="lr-title">שירים ויצירות<br /><small className="muted">שירים קלאסיים (Knockin', Hotel California, Wonderwall…) ויצירות מלאות – עם בדיקה במיקרופון</small></span>
     </button>
   );
 }

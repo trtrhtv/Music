@@ -1,5 +1,6 @@
 import { Blocks } from '../components/Blocks';
 import { PieceCheck } from '../components/PieceCheck';
+import { SongCheck } from '../components/SongCheck';
 import { SONGS, SONG_BY_ID, type Song } from '../data/songs';
 import { LEVEL_NAMES, MASTERED, distinctBars, playerLevel } from '../engine/pieceCheck';
 import { useStore, type State } from '../state/store';
@@ -11,6 +12,7 @@ export function pieceTab(s: Song) {
 }
 /** Share of a piece's bars played cleanly. */
 export function pieceDone(st: State, s: Song) {
+  if (s.sections) return s.sections.filter((_, i) => (st.pieceBars[s.id] ?? {})[i + 1]).length / s.sections.length;
   const t = pieceTab(s);
   if (!t) return 0;
   const d = distinctBars(t.bars);
@@ -36,6 +38,7 @@ export function SongView({ id }: { id: string }) {
       </div>
       <Blocks blocks={s.blocks} />
       {tab && <PieceCheck id={s.id} lines={tab.lines} bars={tab.bars} />}
+      {s.sections && <SongCheck id={s.id} sections={s.sections} capo={s.capo} />}
       <h3 className="section-title">מקורות וטאב מלא</h3>
       <Blocks blocks={[{ t: 'links', items: s.sources }]} />
       <p className="muted small">מילים וטאבים מלאים של שירים מוגנים בזכויות יוצרים – לכן הם בקישורים ולא כאן.</p>
@@ -43,34 +46,42 @@ export function SongView({ id }: { id: string }) {
   );
 }
 
-/** All the full pieces in the app, easiest first, with what the player can already play and their level. */
+function Row({ x, st }: { x: Song; st: State }) {
+  const d = pieceDone(st, x);
+  return (
+    <button className="lesson-row open" onClick={() => go('songs/' + x.id)}>
+      <span className="lr-badge">{d >= MASTERED ? '✅' : x.kind === 'song' ? '🎸' : '🎼'}</span>
+      <span className="lr-title"><bdi>{x.title}</bdi><br /><small className="muted">{x.artist}{x.level ? ` · רמה ${x.level}` : ''}{d > 0 ? ` · ${Math.round(d * 100)}% מצליח` : ''}</small>
+        {d > 0 && <span className="pc-progress small-bar"><span style={{ width: `${d * 100}%` }} /></span>}
+      </span>
+    </button>
+  );
+}
+
+/** Songs and full pieces, easiest first, with what the player can already play and their level. */
 export function SongList() {
   const st = useStore();
-  const list = [...SONGS].sort((a, b) => (a.level ?? 9) - (b.level ?? 9));
-  const lv = playerLevel(list.filter((x) => x.level).map((x) => ({ level: x.level!, done: pieceDone(st, x) })));
+  const byLevel = (a: Song, b: Song) => (a.level ?? 9) - (b.level ?? 9);
+  const songs = SONGS.filter((x) => x.kind === 'song').sort(byLevel);
+  const pieces = SONGS.filter((x) => x.kind === 'piece').sort(byLevel);
+  const lv = playerLevel(SONGS.filter((x) => x.level && x.status === 'verified').map((x) => ({ level: x.level!, done: pieceDone(st, x) })));
   return (
     <div className="screen">
       <button className="back" onClick={() => go('daily')}>→ לגיטרה</button>
-      <h1>🎼 יצירות מלאות</h1>
+      <h1>🎸 שירים ויצירות</h1>
       <div className="why-box">
-        <b>הרמה שלי ביצירות: {lv.level ? `${lv.level} – ${LEVEL_NAMES[lv.level]}` : 'עוד לא נקבעה'}</b><br />
+        <b>הרמה שלי: {lv.level ? `${lv.level} – ${LEVEL_NAMES[lv.level]}` : 'עוד לא נקבעה'}</b><br />
         <span className="small">{lv.level
-          ? `לפי היצירה הכי קשה שאתה מצליח לנגן (${Math.round(MASTERED * 100)}% מהתיבות נקיות).`
-          : `הרמה נקבעת לפי היצירות שאתה מצליח לנגן: יצירה נחשבת "מצליח" כש-${Math.round(MASTERED * 100)}% מהתיבות שלה נקיות – בבדיקה במיקרופון או בסימון ידני.`}
+          ? `לפי השיר או היצירה הכי קשים שאתה מצליח לנגן (${Math.round(MASTERED * 100)}% מהם).`
+          : `הרמה נקבעת לפי מה שאתה מצליח לנגן: שיר או יצירה נחשבים "מצליח" כש-${Math.round(MASTERED * 100)}% מהם עברו – בבדיקה במיקרופון או בסימון ידני.`}
           {lv.next ? ` אתה בדרך לרמה ${lv.next}.` : ''}</span>
       </div>
-      <p className="muted small">כל יצירה כתובה במלואה, לפי סדר הנגינה. בכל אחת: מסך מלא, גלילה לפי הקצב, השמעה, ובדיקת נגינה דרך המיקרופון.</p>
-      {list.map((x) => {
-        const d = pieceDone(st, x);
-        return (
-          <button key={x.id} className="lesson-row open" onClick={() => go('songs/' + x.id)}>
-            <span className="lr-badge">{d >= MASTERED ? '✅' : '🎼'}</span>
-            <span className="lr-title">{x.title}<br /><small className="muted">{x.artist}{x.level ? ` · רמה ${x.level}` : ''}{d > 0 ? ` · ${Math.round(d * 100)}% נקי` : ''}</small>
-              {d > 0 && <span className="pc-progress small-bar"><span style={{ width: `${d * 100}%` }} /></span>}
-            </span>
-          </button>
-        );
-      })}
+      <h3 className="section-title">🎸 שירים קלאסיים</h3>
+      <p className="muted small">אקורדים, סדר החלקים, מקצב לנגינה ובדיקת חילופי אקורדים במיקרופון. הטאב המלא והמילים – בקישור בכל שיר.</p>
+      {songs.map((x) => <Row key={x.id} x={x} st={st} />)}
+      <h3 className="section-title">🎼 יצירות לגיטרה (טאב מלא)</h3>
+      <p className="muted small">כל יצירה כתובה במלואה, לפי סדר הנגינה, עם בדיקת נגינה תיבה-תיבה.</p>
+      {pieces.map((x) => <Row key={x.id} x={x} st={st} />)}
     </div>
   );
 }

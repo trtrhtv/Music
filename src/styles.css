@@ -509,3 +509,4 @@ textarea.note { width: 100%; box-sizing: border-box; background: var(--card); co
 .pc-bar.ok { background: var(--ok); border-color: var(--ok); color: #0b1a10; }
 .pc-bar.bad { background: var(--bad); border-color: var(--bad); color: white; }
 .pc-bar.now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.song-sec { border-top: 1px solid var(--line); padding: 8px 0; display: flex; flex-direction: column; gap: 6px; }
