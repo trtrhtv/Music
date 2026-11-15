@@ -13,6 +13,8 @@ export interface Song {
   kind: 'song' | 'piece';
   /** verified = chords agreed across sources; link = sources disagree, use the linked chart. */
   status: 'verified' | 'link';
+  /** For full pieces: how hard, 1 (first pieces) to 5 (concert pieces). */
+  level?: number;
   key: string;
   capo?: number;
   how: string; // strum / fingerpick summary
@@ -109,7 +111,7 @@ export const ROMANZA_ALL_TITLE = 'כל היצירה ברצף – A, A, B, B, A, 
 
 export const SONGS: Song[] = [
   {
-    id: 'romanza', title: 'Romanza (רומנסה ספרדית)', artist: 'אנונימי', kind: 'piece', status: 'verified', key: 'Em → E',
+    id: 'romanza', title: 'Romanza (רומנסה ספרדית)', artist: 'אנונימי', kind: 'piece', status: 'verified', level: 3, key: 'Em → E',
     how: 'ארפג\'ים בשלישיות, 3/4',
     blocks: [
       p('יצירה במשקל 3/4: כל פעמה היא **שלישייה** – המנגינה על מיתר 1 (אצבע a), ואחריה מיתר 2 (m) ומיתר 3 (i). על הפעמה הראשונה האגודל מנגן בס יחד עם המנגינה.'),

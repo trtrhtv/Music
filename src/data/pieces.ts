@@ -60,7 +60,7 @@ export const PIECE_SCAR = { lines: SCARBOROUGH, bars: range(1, 18) };
 
 export const PD_PIECES: Song[] = [
   {
-    id: 'tarrega-em', title: 'אטיודה במי מינור (Estudio en Mi menor)', artist: 'פרנסיסקו טארגה (1852–1909)', kind: 'piece', status: 'verified', key: 'Em',
+    id: 'tarrega-em', level: 2, title: 'אטיודה במי מינור (Estudio en Mi menor)', artist: 'פרנסיסקו טארגה (1852–1909)', kind: 'piece', status: 'verified', key: 'Em',
     how: 'ארפג\'ים בשלישיות, 3/4 – כמו ברומנסה',
     blocks: [
       p('אטיודה קצרה שכולה **תבנית אחת**: בכל פעמה שלישייה – המנגינה על מיתר 1 (a), ואחריה מיתר 2 (m) ומיתר 3 (i). בתחילת כל תיבה האגודל מנגן בס יחד עם המנגינה. זו בדיוק יד ימין של הרומנסה, אז היא תרגיל מצוין לפניה.'),
@@ -71,7 +71,7 @@ export const PD_PIECES: Song[] = [
     sources: [{ label: 'classtab.org – שתי גרסאות (Anders Karlsen, Vincenzo della Vecchia)', url: 'https://www.classtab.org/tarrega_etude_in_em.txt' }, yt('Tarrega Etude in E minor guitar')],
   },
   {
-    id: 'bach-999', title: 'פרלוד BWV 999', artist: 'יוהאן סבסטיאן באך (1685–1750)', kind: 'piece', status: 'verified', key: 'Dm',
+    id: 'bach-999', level: 4, title: 'פרלוד BWV 999', artist: 'יוהאן סבסטיאן באך (1685–1750)', kind: 'piece', status: 'verified', key: 'Dm',
     how: 'ארפג\'ים בשש-עשריות, 3/4 – תבנית אחת לאורך כל היצירה',
     blocks: [
       p('נכתב ללאוטה בדו מינור; לגיטרה מנגנים אותו ברה מינור (כמו כאן). כל היצירה – **43 תיבות** – היא תבנית אחת של 12 תווים בתיבה, שחוזרת על אקורדים משתנים. בס על פעמה 1, ותווי הארפג\'ו מעליו.'),
@@ -82,7 +82,7 @@ export const PD_PIECES: Song[] = [
     sources: [{ label: 'classtab.org – Kevin Smith (תוקן מול MIDI)', url: 'https://www.classtab.org/bach_js_bwv0999_prelude_in_cm_for_lute.txt' }, yt('Bach Prelude BWV 999 guitar')],
   },
   {
-    id: 'greensleeves', title: 'Greensleeves', artist: 'עממי אנגלי (המאה ה-16)', kind: 'piece', status: 'verified', key: 'Am',
+    id: 'greensleeves', level: 1, title: 'Greensleeves', artist: 'עממי אנגלי (המאה ה-16)', kind: 'piece', status: 'verified', key: 'Am',
     how: 'מנגינה עם בס, 3/4',
     blocks: [
       p('המנגינה המלאה פעם אחת: תו פתיחה (תיבה 0), **חלק A** (תיבות 1–7, פעמיים עם סיום שונה) ו**חלק B** (תיבות 8–15, גם הוא פעמיים), ואקורד סיום בתיבה 16.'),
@@ -93,7 +93,7 @@ export const PD_PIECES: Song[] = [
     sources: [{ label: 'classtab.org – Kevin J. Manges (גרסה קלה)', url: 'https://www.classtab.org/anon_greensleeves.txt' }, yt('Greensleeves classical guitar')],
   },
   {
-    id: 'scarborough', title: 'Scarborough Fair', artist: 'עממי אנגלי', kind: 'piece', status: 'verified', key: 'Am',
+    id: 'scarborough', level: 1, title: 'Scarborough Fair', artist: 'עממי אנגלי', kind: 'piece', status: 'verified', key: 'Am',
     how: 'מנגינה עם בס מוחזק, 3/4, איטי',
     blocks: [
       p('המנגינה המלאה פעם אחת (18 תיבות). בשיר עצמו אותה מנגינה חוזרת בכל בית – אז כשהיא יושבת, נגן אותה 2–3 פעמים ברצף.'),

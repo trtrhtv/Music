@@ -69,6 +69,8 @@ export interface State {
   plans: Record<string, PlanProgress>;
   /** The player's own pasted tabs. */
   myTabs: MyTab[];
+  /** Full pieces: the bars played cleanly (checked by ear or marked by the player), with the date. */
+  pieceBars: Record<string, Record<number, string>>;
   prog: {
     placed: boolean;
     stage: Record<TrackId, number>;
@@ -101,12 +103,13 @@ const fresh = (): State => ({
   daily: { level: {}, checks: {}, sets: {}, seen: [] },
   plans: {},
   myTabs: [],
+  pieceBars: {},
   prog: { placed: false, stage: { tech: 1, rhythm: 1, neck: 1, finger: 1 }, passes: {}, bpm: {}, sessions: {}, journal: [], heard: [], coachSeen: '', tempo: {} },
 });
 
 /** Fills in fields added after the data was saved. */
 const withDefaults = (saved: Partial<State>): State =>
-  ({ ...fresh(), ...saved, prog: { ...fresh().prog, ...saved.prog }, prefs: { ...fresh().prefs, ...saved.prefs }, daily: { ...fresh().daily, ...saved.daily }, plans: { ...saved.plans }, myTabs: saved.myTabs ?? [] });
+  ({ ...fresh(), ...saved, prog: { ...fresh().prog, ...saved.prog }, prefs: { ...fresh().prefs, ...saved.prefs }, daily: { ...fresh().daily, ...saved.daily }, plans: { ...saved.plans }, myTabs: saved.myTabs ?? [], pieceBars: { ...saved.pieceBars } });
 
 function load(): State {
   try {
@@ -380,6 +383,15 @@ export function saveMyTab(t: Omit<MyTab, 'id' | 'added'> & { id?: string }): str
   });
   return id;
 }
+/** Marks bars of a piece as played cleanly (`ok`), or takes the mark off. */
+export function markPieceBars(id: string, bars: number[], ok = true) {
+  update((s) => {
+    const cur = { ...(s.pieceBars[id] ?? {}) };
+    for (const b of bars) if (ok) cur[b] = cur[b] ?? today(); else delete cur[b];
+    return { ...s, days: ok && bars.length ? touchDay(s) : s.days, pieceBars: { ...s.pieceBars, [id]: cur } };
+  });
+}
+
 export function deleteMyTab(id: string) {
   update((s) => ({ ...s, myTabs: s.myTabs.filter((x) => x.id !== id) }));
 }

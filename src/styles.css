@@ -498,3 +498,14 @@ textarea.note { width: 100%; box-sizing: border-box; background: var(--card); co
 .field input, .field textarea { background: var(--bg2); color: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; }
 .tab-paste { font-family: ui-monospace, Menlo, Consolas, monospace !important; font-size: 0.8rem !important; white-space: pre; overflow-x: auto; text-align: left; }
 .err-text { color: var(--bad); }
+
+/* Piece check */
+.piece-check { margin-top: 18px; }
+.pc-progress { display: block; height: 8px; border-radius: 4px; background: var(--bg2); overflow: hidden; }
+.pc-progress > span { display: block; height: 100%; background: var(--ok); }
+.pc-progress.small-bar { height: 4px; margin-top: 4px; }
+.pc-bars { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.pc-bar { min-width: 28px; text-align: center; padding: 3px 4px; border-radius: 6px; border: 1px solid var(--line); font-size: 0.78rem; }
+.pc-bar.ok { background: var(--ok); border-color: var(--ok); color: #0b1a10; }
+.pc-bar.bad { background: var(--bad); border-color: var(--bad); color: white; }
+.pc-bar.now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
