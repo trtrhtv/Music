@@ -181,12 +181,17 @@ type LockableOrientation = ScreenOrientation & { lock?: (o: string) => Promise<v
  * the tab itself is turned, so you just turn the phone.
  */
 /** "תיבות 15–16 · ↩ חוזרים להתחלה: תיבות 1–2" – a row's bar numbers, split where the music jumps back. */
-function barsLabel(nums: number[], jump: boolean) {
+function barsLabel(nums: number[], prev?: number) {
   const runs: number[][] = [];
   for (const n of nums) { const r = runs[runs.length - 1]; if (r && n === r[r.length - 1] + 1) r.push(n); else runs.push([n]); }
   const span = (r: number[]) => (r.length > 1 ? `${r[0]}–${r[r.length - 1]}` : `${r[0]}`);
-  const back = (r: number[]) => (r[0] === 1 ? '↩ חוזרים להתחלה' : `↩ חוזרים לתיבה ${r[0]}`);
-  return runs.map((r, i) => (i === 0 && !jump ? `תיבות ${span(r)}` : `${i === 0 ? '' : ' · '}${back(r)}: תיבות ${span(r)}`)).join('');
+  // Back (a repeat) or forward (a second ending skips the first one).
+  const move = (r: number[], from?: number) => (from !== undefined && r[0] > from ? `⤵ קופצים לתיבה ${r[0]}` : r[0] <= 1 ? '↩ חוזרים להתחלה' : `↩ חוזרים לתיבה ${r[0]}`);
+  return runs.map((r, i) => {
+    const from = i === 0 ? prev : runs[i - 1][runs[i - 1].length - 1];
+    const jump = from !== undefined && r[0] !== from + 1;
+    return !jump ? `תיבות ${span(r)}` : `${i === 0 ? '' : ' · '}${move(r, from)}: תיבות ${span(r)}`;
+  }).join('');
 }
 
 /** Cuts a line aligned with a tab (its chord names) at the tab's bar lines. */
@@ -337,7 +342,7 @@ export function TabFull({ lines, title, onClose, barFrom, bars: barNums, sub = 2
       <div ref={rowsBox} className="tf-rows">
       {rows.map((r) => (
         <div key={r.from} className="tf-row">
-          {nums && rows.length > 1 && <div className="tf-bars small muted">{barsLabel(nums.slice(r.from, r.from + perRow), r.from > 0 && nums[r.from] !== nums[r.from - 1] + 1)}</div>}
+          {nums && rows.length > 1 && <div className="tf-bars small muted">{barsLabel(nums.slice(r.from, r.from + perRow), r.from > 0 ? nums[r.from - 1] : undefined)}</div>}
           {sections && Object.entries(sections).filter(([b]) => +b >= r.from && +b < r.from + perRow).map(([b, name]) => <div key={b} className="tf-section">{`\u2066${name}\u2069${+b > r.from ? ` · מתיבה ${+b + 1}` : ''}`}</div>)}
           <pre className="tab" dir="ltr" style={{ fontSize }}>
             {chordBars && <b className="tab-chords">{`  ${rowChords(r.from)}\n`}</b>}

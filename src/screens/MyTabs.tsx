@@ -71,6 +71,7 @@ function Editor({ tab }: { tab?: MyTab }) {
         <p className="small muted">הטאבים נשמרים רק במכשיר הזה – הם לא עולים לשום מקום.</p>
       </details>
       <label className="field">שם השיר<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="למשל: Shape of My Heart" /></label>
+      <button className="btn small ghost" onClick={() => navigator.clipboard?.readText().then((t) => t && setText(t)).catch(() => alert('לא הצלחתי לקרוא מהלוח – הדבק ידנית בתיבה (לחיצה ארוכה ← הדבק).'))}>📋 הדבק מהלוח</button>
       <label className="field">הטאב
         <textarea className="tab-paste" dir="ltr" value={text} onChange={(e) => setText(e.target.value)} placeholder={'e|-----0-----|\nB|---1---1---|\nG|-2-------2-|\n...'} rows={12} spellCheck={false} />
       </label>
