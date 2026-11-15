@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PD_PIECES, PIECE_ADELITA, PIECE_BACH, PIECE_BOURREE, PIECE_GREEN, PIECE_LAGRIMA, PIECE_SCAR, PIECE_TARREGA } from '../data/pieces';
+import { PD_PIECES, PIECE_ADELITA, PIECE_BACH, PIECE_BOURREE, PIECE_GREEN, PIECE_LAGRIMA, PIECE_SCAR, PIECE_SHOT, PIECE_TARREGA } from '../data/pieces';
 import { SONG_BY_ID } from '../data/songs';
 import { parseTab } from '../audio/tabPlayer';
 
 describe('public-domain pieces', () => {
-  const all = { tarrega: PIECE_TARREGA, bach: PIECE_BACH, green: PIECE_GREEN, scar: PIECE_SCAR, lagrima: PIECE_LAGRIMA, adelita: PIECE_ADELITA, bourree: PIECE_BOURREE };
+  const all = { tarrega: PIECE_TARREGA, bach: PIECE_BACH, green: PIECE_GREEN, scar: PIECE_SCAR, lagrima: PIECE_LAGRIMA, adelita: PIECE_ADELITA, bourree: PIECE_BOURREE, shot: PIECE_SHOT };
   it.each(Object.entries(all))('%s: six even strings, one bar number per bar, notes in every bar', (_, p) => {
     expect(p.lines).toHaveLength(6);
     expect(new Set(p.lines.map((l) => l.length)).size).toBe(1);
@@ -35,7 +35,7 @@ describe('public-domain pieces', () => {
     for (const s of PD_PIECES) {
       expect(SONG_BY_ID[s.id]).toBe(s);
       expect(s.blocks.some((b) => b.t === 'tab' && b.bars && b.beats)).toBe(true);
-      expect(s.sources.some((x) => x.url.includes('classtab.org'))).toBe(true);
+      if (s.id !== 'songsterr-shot') expect(s.sources.some((x) => x.url.includes('classtab.org'))).toBe(true);
     }
   });
 });
