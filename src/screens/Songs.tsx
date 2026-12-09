@@ -37,8 +37,8 @@ export function SongView({ id }: { id: string }) {
         <span>{s.status === 'verified' ? (s.kind === 'piece' || !s.blocks.some((b) => b.t === 'chords') ? '✅ נבדק מול מקור' : '✅ אקורדים מאומתים') : '⚠️ לאמת מול המקור'}</span>
       </div>
       <Blocks blocks={s.blocks} />
-      {tab && <PieceCheck id={s.id} lines={tab.lines} bars={tab.bars} />}
-      {s.sections && <SongCheck id={s.id} sections={s.sections} capo={s.capo} />}
+      {tab && !s.sections && <PieceCheck id={s.id} lines={tab.lines} bars={tab.bars} />}
+      {s.sections && <SongCheck id={s.id} sections={s.sections} capo={s.capo} pickTab={s.pickTab} />}
       {s.sources.length > 0 && <>
         <h3 className="section-title">מקורות וטאב מלא</h3>
         <Blocks blocks={[{ t: 'links', items: s.sources }]} />

@@ -152,3 +152,19 @@ describe('per bar', () => {
     expect(flagged / wrongBars).toBeGreaterThanOrEqual(0.9);
   }, 120000);
 });
+
+describe('song picking (practice tabs)', () => {
+  it('follows Travis picking on Dust in the Wind and catches a wrong string', async () => {
+    const { SONG_BY_ID } = await import('../data/songs');
+    const t = SONG_BY_ID['dust-in-the-wind'].pickTab!;
+    const bars = barEvents(t.lines, t.sections.flat()).filter((b) => t.sections[1].includes(b.bar));
+    const ev = bars.flatMap((b) => b.events);
+    const r = play(ev, ev, 0.3, 0.3, 3);
+    expect(r.ok, JSON.stringify(r.marks)).toBeGreaterThanOrEqual(Math.ceil(ev.length * 0.9));
+    expect(cleanBars(bars, r.marks, r.wrongAt).length, JSON.stringify({ m: r.marks, w: r.wrongAt, n: bars.map((b) => b.events.length) })).toBeGreaterThanOrEqual(bars.length - 1);
+    const played = ev.map((e) => [...e]);
+    played[10] = [played[10][0] + 2]; // a fret off in the second bar
+    const w = play(played, ev, 0.3, 0.3, 3);
+    expect(cleanBars(bars, w.marks, w.wrongAt)).not.toContain(bars[1].bar);
+  }, 60000);
+});

@@ -1,4 +1,5 @@
 import type { Mark } from './noteTrack';
+import { attackNote } from './pitch';
 import type { MicFrame } from './mic';
 
 /**
@@ -20,6 +21,8 @@ const MATCH = 0.6;
 const WRONG_BELOW = 0.3;
 /** How much better a neighbouring note must explain the new sound to call it a wrong fret. */
 const NEAR_MARGIN = 0.15;
+/** An attack must add at least this share of the sound's energy to be judged at all. */
+const WEAK = 0.03;
 
 /** Share of a spectrum increase (its strongest peaks) that lies on the harmonics of any of `midis`. */
 export function explainedBySet(rise: Float32Array, binHz: number, midis: number[], loHz = 70, hiHz = 4000): number {
@@ -82,13 +85,19 @@ export class EventFollower {
     }
     if (this.since >= 0 && ++this.since === JUDGE_AFTER && this.before) {
       const before = this.before;
-      this.judge(lin.map((v, i) => Math.max(0, v - before[i])), f.binHz);
+      this.judge(lin.map((v, i) => Math.max(0, v - before[i])), f.binHz, lin);
       this.since = -1;
     }
     this.prev = lin;
   }
 
-  private judge(rise: Float32Array, binHz: number) {
+  private judge(rise: Float32Array, binHz: number, now?: Float32Array) {
+    // Too little new sound to be a note (a string stopping, a finger noise): not judged.
+    if (now) {
+      let r = 0, all = 0;
+      for (let i = 0; i < rise.length; i++) { r += rise[i] * rise[i]; all += now[i] * now[i]; }
+      if (r < all * WEAK) return;
+    }
     const score = (ev?: number[]) => (ev ? explainedBySet(rise, binHz, withOctaves(ev)) : 0);
     const sCur = score(this.events[this.pos]);
     const sNext = score(this.events[this.pos + 1]);
@@ -113,8 +122,12 @@ export class EventFollower {
       this.onChange();
       return;
     }
-    // An unclear attack isn't judged; one that matches neither moment is a wrong note.
+    // An unclear attack isn't judged. It's a wrong note only when it clearly is some other note:
+    // the note that best explains the new sound is none of the expected ones.
     if (Math.max(sCur, sNext, sLast) >= WRONG_BELOW) return;
+    const heard = attackNote(rise, binHz).midi;
+    const expected = [cur, this.events[this.pos + 1] ?? [], this.events[this.pos - 1] ?? []].flat();
+    if (expected.some((n) => (heard - n) % 12 === 0) || explainedBySet(rise, binHz, [heard, heard + 12]) < MATCH) return;
     this.wrongAt.push(this.pos);
     this.onChange();
   }

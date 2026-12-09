@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ChordDiagram } from '../components/ChordDiagram';
 import { BpmControl, TabFull, splitLike } from '../components/RhythmTools';
+import { PieceCheck } from '../components/PieceCheck';
 import { CH } from '../data/guitarLib';
 import { parseTabText, type ParsedTab } from '../engine/tabText';
 import { go } from '../router';
@@ -93,6 +94,7 @@ function Editor({ tab }: { tab?: MyTab }) {
 
 function View({ tab }: { tab: MyTab }) {
   const t = useMemo(() => parseTabText(tab.text), [tab.text]);
+  const barNums = useMemo(() => Array.from({ length: t.bars }, (_, i) => i + 1), [t.bars]);
   const [full, setFull] = useState(false);
   return (
     <div className="screen">
@@ -107,6 +109,8 @@ function View({ tab }: { tab: MyTab }) {
       <p className="small muted">שים את הקצב שבו אתה מנגן; במסך המלא הגלילה זזה לפיו ({tab.beats} פעמות בכל תיבה).</p>
       <TabRows t={t} />
       <button className="btn ghost" onClick={() => go(`mytabs/${tab.id}/edit`)}>✏️ עריכה</button>
+      {/* The same note-by-note check as the full pieces: the real tab, every note. */}
+      {t.bars > 0 && <PieceCheck id={`mytab:${tab.id}`} lines={t.lines} bars={barNums} />}
       {full && (
         <TabFull lines={t.lines} title={tab.title} chordLine={t.chordLine} sections={t.sections} beatsPerBar={tab.beats} bpm={tab.bpm}
           barFrom={1} onBpm={(n) => setMyTabBpm(tab.id, n)} onClose={() => setFull(false)} />

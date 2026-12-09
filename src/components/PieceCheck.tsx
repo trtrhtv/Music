@@ -10,7 +10,7 @@ import { MicDenied } from './MicTasks';
 type Bars = { bar: number; events: number[][] }[];
 
 /** Listens while a few bars are played, and marks the bars that came out clean. */
-function Listen({ id, bars, onDone }: { id: string; bars: Bars; onDone: (clean: number[], played: number[]) => void }) {
+export function Listen({ id, bars, onDone }: { id: string; bars: Bars; onDone: (clean: number[], played: number[]) => void }) {
   const flat = useMemo(() => bars.flatMap((b) => b.events), [bars]);
   const barAt = useMemo(() => bars.flatMap((b) => b.events.map(() => b.bar)), [bars]);
   const [, redraw] = useState(0);

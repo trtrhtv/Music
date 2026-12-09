@@ -54,13 +54,16 @@ export function matchEvent(expected: number[][], marks: Mark[], pos: number, pla
   return { pos, marks, wrong: true };
 }
 
-/** A bar is played cleanly when all its moments were heard and no wrong note fell in it. */
+/** A bar is played cleanly when its moments were heard (one missed in eight is forgiven) and no wrong note fell in it. */
 export function cleanBars(events: { bar: number; events: number[][] }[], marks: Mark[], wrongAt: number[]): number[] {
   const out: number[] = [];
   let at = 0;
   for (const b of events) {
     const n = b.events.length;
-    const ok = marks.slice(at, at + n).every((m) => m === 'ok');
+    // The mic now and then misses a note in a fast run, so one missed note in eight is forgiven;
+    // a wrong note never is.
+    const missed = marks.slice(at, at + n).filter((m) => m !== 'ok').length;
+    const ok = missed <= Math.floor(n / 8);
     const wrong = wrongAt.some((w) => w >= at && w < at + n);
     if (ok && !wrong) out.push(b.bar);
     at += n;

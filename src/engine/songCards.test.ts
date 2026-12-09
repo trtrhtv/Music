@@ -18,3 +18,24 @@ describe('song cards', () => {
     expect(chordPcs('D/F#').sort((a, b) => a - b)).toEqual([2, 6, 9]);
   });
 });
+
+describe('fingerpicked songs', () => {
+  it('have a practice picking tab made of the chords\' own notes, a bar per chord', async () => {
+    const { parseTab } = await import('../audio/tabPlayer');
+    const picked = SONG_CARDS.filter((c) => c.pickTab);
+    expect(picked.map((c) => c.id).sort()).toEqual(['dust-in-the-wind', 'hotel-california', 'nothing-else-matters', 'tears-in-heaven']);
+    for (const c of picked) {
+      const t = c.pickTab!;
+      const cut = t.lines.map((l) => l.split('|'));
+      c.sections.forEach((s, i) => {
+        expect(t.sections[i]).toHaveLength(s.chords.length);
+        t.sections[i].forEach((bar, k) => {
+          const notes = parseTab(cut.map((b) => b[bar - 1])).flat();
+          const pcs = new Set(chordPcs(s.chords[k]));
+          expect(notes.length, `${c.id} bar ${bar}`).toBeGreaterThanOrEqual(6);
+          for (const n of notes) expect(pcs.has(n % 12), `${c.id} ${s.chords[k]}: ${n}`).toBe(true);
+        });
+      });
+    }
+  });
+});

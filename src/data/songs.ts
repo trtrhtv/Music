@@ -22,6 +22,8 @@ export interface Song {
   level?: number;
   /** Song cards: the sections and their chords (progress is kept per section). */
   sections?: Section[];
+  /** Fingerpicked song cards: the practice picking tab, and its bar numbers per section. */
+  pickTab?: { lines: string[]; sections: number[][] };
   key: string;
   capo?: number;
   how: string; // strum / fingerpick summary

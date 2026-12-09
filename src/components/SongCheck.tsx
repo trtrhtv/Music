@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { Section } from '../data/songCards';
 import { CH } from '../data/guitarLib';
 import { GUITAR_TUNING, PC_SHARP } from '../theory/theory';
 import { markPieceBars, useStore } from '../state/store';
 import { MicChordTask } from './MicTasks';
+import { Listen } from './PieceCheck';
+import { parseTab } from '../audio/tabPlayer';
 
 /** The notes a chord shape sounds (with a capo, everything moves up). */
 export function chordPcs(name: string, capo = 0): number[] {
@@ -27,14 +29,25 @@ function ChordRun({ chords, capo, onDone }: { chords: string[]; capo: number; on
   );
 }
 
+/** A section of the practice picking tab as bars of moments – with the capo, every note sounds higher. */
+function pickBars(lines: string[], bars: number[], capo: number) {
+  const cut = lines.map((l) => l.split('|'));
+  return bars.map((n) => ({ bar: n, events: parseTab(cut.map((b) => b[n - 1])).map((ev) => ev.map((m) => m + capo)) }));
+}
+
 /**
  * "What I can already play" for a song card: each section is checked by playing its chords in order
- * (heard through the mic), or marked by hand. Sections are kept as numbers 1, 2, 3…
+ * (heard through the mic) – or, for fingerpicked songs, its picking note by note – or marked by hand.
+ * Sections are kept as numbers 1, 2, 3…
  */
-export function SongCheck({ id, sections, capo = 0 }: { id: string; sections: Section[]; capo?: number }) {
+export function SongCheck({ id, sections, capo = 0, pickTab }: { id: string; sections: Section[]; capo?: number; pickTab?: { lines: string[]; sections: number[][] } }) {
   const s = useStore();
   const done = s.pieceBars[id] ?? {};
   const [run, setRun] = useState<number | null>(null);
+  const [picking, setPicking] = useState<number | null>(null);
+  const [result, setResult] = useState('');
+  // The bars to listen for stay the same object while listening (a new one would restart the mic).
+  const listenBars = useMemo(() => (picking !== null && pickTab ? pickBars(pickTab.lines, pickTab.sections[picking], capo) : []), [picking, pickTab, capo]);
   const count = sections.filter((_, i) => done[i + 1]).length;
   return (
     <section className="piece-check">
@@ -48,11 +61,20 @@ export function SongCheck({ id, sections, capo = 0 }: { id: string; sections: Se
             <b>{sec.name}</b>
             <span className="small muted" dir="ltr">{sec.chords.filter((c, k) => c !== sec.chords[k - 1]).join(' → ')}</span>
           </div>
-          {run === i
+          {picking === i && pickTab
+            ? <Listen id={`${id}:pick`} bars={listenBars} onDone={(clean, played) => {
+                const all = pickTab.sections[i].every((b) => clean.includes(b));
+                if (all) markPieceBars(id, [i + 1]);
+                setResult(all ? `✓ "${sec.name}" – כל התיבות נקיות!` : played.length ? `"${sec.name}": נקי ${clean.length}/${pickTab.sections[i].length} תיבות. לתרגל: ${played.filter((b) => !clean.includes(b)).map((b) => sec.chords[pickTab.sections[i].indexOf(b)]).join(', ') || 'תיבות שלא הגעת אליהן'}.` : 'לא הספקת לנגן תיבה שלמה – נסה שוב.');
+                setPicking(null);
+              }} />
+            : run === i
             ? <ChordRun chords={sec.chords} capo={capo} onDone={() => { markPieceBars(id, [i + 1]); setRun(null); }} />
             : (
               <div className="row tight wrap">
-                <button className="btn small primary" onClick={() => setRun(i)}>🎤 בדוק את החילופים</button>
+                {pickTab
+                  ? <button className="btn small primary" onClick={() => { setResult(''); setPicking(i); }}>🎤 בדוק את הפריטה</button>
+                  : <button className="btn small primary" onClick={() => setRun(i)}>🎤 בדוק את החילופים</button>}
                 {done[i + 1]
                   ? <button className="btn small ghost" onClick={() => markPieceBars(id, [i + 1], false)}>↺ סמן מחדש</button>
                   : <button className="btn small ghost" onClick={() => markPieceBars(id, [i + 1])}>✓ אני מצליח (ידני)</button>}
@@ -60,7 +82,8 @@ export function SongCheck({ id, sections, capo = 0 }: { id: string; sections: Se
             )}
         </div>
       ))}
-      <p className="small muted">הבדיקה שומעת כל אקורד לפי הסדר – כשהוא נשמע נקי עוברים לבא. כשכל החלק עובר, הוא מסומן. {capo ? `(מנגנים עם קאפו בשריג ${capo} – הבדיקה מתחשבת בזה.)` : ''}</p>
+      {result && <p className="small ok-text">{result}</p>}
+      <p className="small muted">{pickTab ? 'בדיקת הפריטה עוקבת אחרי טאב "פריטה לתרגול" תו-תו: מיתר נכון, תו נכון, לפי הסדר. תיבה עם תו חסר או שגוי לא נחשבת נקייה. ' : ''}הבדיקה שומעת כל אקורד לפי הסדר – כשהוא נשמע נקי עוברים לבא. כשכל החלק עובר, הוא מסומן. {capo ? `(מנגנים עם קאפו בשריג ${capo} – הבדיקה מתחשבת בזה.)` : ''}</p>
     </section>
   );
 }
