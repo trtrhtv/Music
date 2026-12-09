@@ -8,10 +8,10 @@ import type { Song } from './songs';
  */
 
 type Note = [number, number]; // [string 1 = high e … 6 = low E, fret]
-const on = (s: number, ...frets: number[]): Note[] => frets.map((f) => [s, f]);
+export const on = (s: number, ...frets: number[]): Note[] => frets.map((f) => [s, f]);
 
 /** Parts → one tab, a part per bar. */
-function partsTab(parts: Note[][]) {
+export function partsTab(parts: Note[][]) {
   const bars = parts.map((n) => notesTab(n));
   return { lines: Array.from({ length: 6 }, (_, s) => bars.map((b) => b[s]).join('|')), bars: parts.map((_, i) => i + 1) };
 }
@@ -41,7 +41,7 @@ const E_ARABIC = partsTab([
 
 export const VIDEO_EXERCISES: Song[] = [
   {
-    id: 'video-a-minor', level: 1, title: 'סולם לה מינור (A minor)', artist: 'מסרטון: Easy and practical A minor guitar lesson', kind: 'exercise', status: 'verified', key: 'Am',
+    id: 'video-a-minor', level: 1, title: 'סולם לה מינור (A minor)', artist: 'מסרטון: Easy and practical A minor guitar lesson', kind: 'exercise', cat: 'scale', status: 'verified', key: 'Am',
     how: 'סולם עולה ואז רצף בקבוצות של 4 על מיתר 1',
     blocks: [
       p('הסולם הטבעי של לה מינור: **A B C D E F G**. קודם עולים על מיתרים 5 עד 2, ואחר כך על מיתר 1 בקבוצות של ארבעה תווים: כל קבוצה מתחילה תו אחד גבוה יותר (G-A-B-C, ואז A-B-C-D, ואז B-C-D-E).'),
@@ -52,7 +52,7 @@ export const VIDEO_EXERCISES: Song[] = [
     sources: [CHANNEL],
   },
   {
-    id: 'video-e-arabic', level: 2, title: 'סולם ערבי במי (E Hijaz)', artist: 'מסרטון: Practical and cool Arabic guitar lessons', kind: 'exercise', status: 'verified', key: 'E חיג\'אז',
+    id: 'video-e-arabic', level: 2, title: 'סולם ערבי במי (E Hijaz)', artist: 'מסרטון: Practical and cool Arabic guitar lessons', kind: 'exercise', cat: 'scale', status: 'verified', key: 'E חיג\'אז',
     how: 'סולם חיג\'אז על כל המיתרים, ורצפים בקבוצות',
     blocks: [
       p('סולם **חיג\'אז** (ובשמו המערבי פריגי דומיננטי): **E F G# A B C D**. הקפיצה מ-F ל-G# (טון וחצי) היא מה שנותן את הצליל המזרחי.'),

@@ -3,6 +3,7 @@ import { tabFrom } from './guitarLib';
 import { PD_PIECES } from './pieces';
 import { LINK_ONLY, SONG_CARDS, type Section } from './songCards';
 import { VIDEO_EXERCISES } from './videoExercises';
+import { EXERCISES } from './exercises';
 
 /**
  * Pieces for the fingerstyle track. Chords were cross-checked across several chord sites
@@ -13,6 +14,8 @@ export interface Song {
   title: string;
   artist: string;
   kind: 'song' | 'piece' | 'exercise';
+  /** Exercises: what kind – for the daily practice. */
+  cat?: 'warmup' | 'scale' | 'chords';
   /** verified = chords agreed across sources; link = sources disagree, use the linked chart. */
   status: 'verified' | 'link';
   /** For full pieces: how hard, 1 (first pieces) to 5 (concert pieces). */
@@ -140,6 +143,7 @@ export const SONGS: Song[] = [
   ...SONG_CARDS,
   ...LINK_ONLY,
   ...VIDEO_EXERCISES,
+  ...EXERCISES,
 ];
 
 export const SONG_BY_ID: Record<string, Song> = Object.fromEntries(SONGS.map((s) => [s.id, s]));

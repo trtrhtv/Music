@@ -11,6 +11,7 @@ import { Glossary } from './screens/Glossary';
 import { DailyView } from './screens/Daily';
 import { PlanView } from './screens/PlanView';
 import { PlacementView, ProgramHome, ProgressView, CoachView, SessionView, TrackView } from './screens/Program';
+import { EasyDaily } from './screens/EasyDaily';
 import { MyTabs } from './screens/MyTabs';
 import { SongList, SongView } from './screens/Songs';
 import { ReviewRunner } from './screens/Review';
@@ -103,7 +104,8 @@ export default function App() {
   else if (page === 'review') body = <ReviewRunner />;
   else if (page === 'tools') body = <Tools key={arg ?? ''} initial={arg} />;
   else if (page === 'glossary') body = <Glossary key={arg ?? ''} id={arg} />;
-  else if (page === 'daily') body = <DailyView />;
+  else if (page === 'daily' && arg === 'full') body = <DailyView />;
+  else if (page === 'daily') body = <EasyDaily />;
   else if (page === 'pp' && arg) body = <PlanView key={arg} id={arg} />;
   else if (page === 'plan') {
     body = arg === 's' && arg2 ? <SessionView key={arg2} id={arg2} /> : arg === 't' && arg2 ? <TrackView key={arg2} id={arg2 as TrackId} />

@@ -99,7 +99,8 @@ export function DailyView() {
   const lastDone = doneIn(sets - 1) === cats.length;
   return (
     <div className="screen">
-      <h1>🎸 התרגול של היום</h1>
+      <button className="back" onClick={() => go('daily')}>→ לתרגול הפשוט</button>
+      <h1>📋 התרגול המפורט</h1>
       <p className="muted small">יום תרגול {base + 1} · {doneIn(0)}/{cats.length} הושלמו · כ-{Math.round(cats.reduce((n, c) => n + c.min, 0) / 6) / 10} שעות</p>
       <details className="plan-intro"><summary>איך זה עובד</summary><Blocks blocks={DAILY_INTRO} /></details>
       <WholePieceButton />

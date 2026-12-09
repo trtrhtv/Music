@@ -71,6 +71,8 @@ export interface State {
   myTabs: MyTab[];
   /** Full pieces: the bars played cleanly (checked by ear or marked by the player), with the date. */
   pieceBars: Record<string, Record<number, string>>;
+  /** The simple daily practice: today's date, how many times each slot was swapped, and the slots done. */
+  easy: { date: string; offset: Record<string, number>; done: string[] };
   prog: {
     placed: boolean;
     stage: Record<TrackId, number>;
@@ -104,12 +106,13 @@ const fresh = (): State => ({
   plans: {},
   myTabs: [],
   pieceBars: {},
+  easy: { date: '', offset: {}, done: [] },
   prog: { placed: false, stage: { tech: 1, rhythm: 1, neck: 1, finger: 1 }, passes: {}, bpm: {}, sessions: {}, journal: [], heard: [], coachSeen: '', tempo: {} },
 });
 
 /** Fills in fields added after the data was saved. */
 const withDefaults = (saved: Partial<State>): State =>
-  ({ ...fresh(), ...saved, prog: { ...fresh().prog, ...saved.prog }, prefs: { ...fresh().prefs, ...saved.prefs }, daily: { ...fresh().daily, ...saved.daily }, plans: { ...saved.plans }, myTabs: saved.myTabs ?? [], pieceBars: { ...saved.pieceBars } });
+  ({ ...fresh(), ...saved, prog: { ...fresh().prog, ...saved.prog }, prefs: { ...fresh().prefs, ...saved.prefs }, daily: { ...fresh().daily, ...saved.daily }, plans: { ...saved.plans }, myTabs: saved.myTabs ?? [], pieceBars: { ...saved.pieceBars }, easy: saved.easy ?? { date: '', offset: {}, done: [] } });
 
 function load(): State {
   try {
@@ -390,6 +393,15 @@ export function markPieceBars(id: string, bars: number[], ok = true) {
     for (const b of bars) if (ok) cur[b] = cur[b] ?? today(); else delete cur[b];
     return { ...s, days: ok && bars.length ? touchDay(s) : s.days, pieceBars: { ...s.pieceBars, [id]: cur } };
   });
+}
+
+/** Today's state of the simple daily practice (a new day starts fresh). */
+export const easyToday = (s: State) => (s.easy.date === today() ? s.easy : { date: today(), offset: {}, done: [] as string[] });
+export function easySwap(slot: string) {
+  update((s) => { const e = easyToday(s); return { ...s, easy: { ...e, offset: { ...e.offset, [slot]: (e.offset[slot] ?? 0) + 1 }, done: e.done.filter((d) => d !== slot) } }; });
+}
+export function easyDone(slot: string) {
+  update((s) => { const e = easyToday(s); const done = e.done.includes(slot) ? e.done.filter((d) => d !== slot) : [...e.done, slot]; return { ...s, days: touchDay(s), easy: { ...e, done } }; });
 }
 
 export function deleteMyTab(id: string) {

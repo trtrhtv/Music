@@ -50,6 +50,15 @@ export const CH: Record<string, number[]> = {
   E7sus4: [0, 2, 0, 2, 0, 0],
   Em6: [0, 2, 2, 0, 2, 0],
   'F#7': [2, 4, 2, 3, 2, 2],
+  // Barre chords, "@n" = the barre's fret: E shape (root on string 6) and A shape (root on string 5)
+  'G@3': [3, 5, 5, 4, 3, 3],
+  'A@5': [5, 7, 7, 6, 5, 5],
+  'Am@5': [5, 7, 7, 5, 5, 5],
+  'Fm@1': [1, 3, 3, 1, 1, 1],
+  'C@3': [-1, 3, 5, 5, 5, 3],
+  'D@5': [-1, 5, 7, 7, 7, 5],
+  'B@2': [-1, 2, 4, 4, 4, 2],
+  'Cm@3': [-1, 3, 5, 5, 4, 3],
 };
 
 export const chords = (...names: string[]) => names.map((name) => ({ name, frets: CH[name] }));

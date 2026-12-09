@@ -39,9 +39,11 @@ export function SongView({ id }: { id: string }) {
       <Blocks blocks={s.blocks} />
       {tab && <PieceCheck id={s.id} lines={tab.lines} bars={tab.bars} />}
       {s.sections && <SongCheck id={s.id} sections={s.sections} capo={s.capo} />}
-      <h3 className="section-title">מקורות וטאב מלא</h3>
-      <Blocks blocks={[{ t: 'links', items: s.sources }]} />
-      <p className="muted small">מילים וטאבים מלאים של שירים מוגנים בזכויות יוצרים – לכן הם בקישורים ולא כאן.</p>
+      {s.sources.length > 0 && <>
+        <h3 className="section-title">מקורות וטאב מלא</h3>
+        <Blocks blocks={[{ t: 'links', items: s.sources }]} />
+        {s.kind === 'song' && <p className="muted small">מילים וטאבים מלאים של שירים מוגנים בזכויות יוצרים – לכן הם בקישורים ולא כאן.</p>}
+      </>}
     </div>
   );
 }
@@ -83,8 +85,8 @@ export function SongList() {
       <h3 className="section-title">🎼 יצירות לגיטרה (טאב מלא)</h3>
       <p className="muted small">כל יצירה כתובה במלואה, לפי סדר הנגינה, עם בדיקת נגינה תיבה-תיבה.</p>
       {pieces.map((x) => <Row key={x.id} x={x} st={st} />)}
-      <h3 className="section-title">🎯 תרגילים מסרטונים</h3>
-      <p className="muted small">סולמות ורצפים מסרטוני שיעור ששלחת – עם טאב מלא ובדיקה במיקרופון.</p>
+      <h3 className="section-title">🎯 סולמות ותרגילים</h3>
+      <p className="muted small">סולמות, אקורדי ברה, המהלך האנדלוסי ותרגילים מסרטונים ששלחת – עם בדיקה במיקרופון.</p>
       {exercises.map((x) => <Row key={x.id} x={x} st={st} />)}
     </div>
   );

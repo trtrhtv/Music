@@ -81,7 +81,7 @@ export function PlanView({ id }: { id: string }) {
   const total = plan.session_template.reduce((n, b) => n + b.minutes, 0);
   return (
     <div className="screen">
-      <button className="back" onClick={() => go('daily')}>→ לגיטרה</button>
+      <button className="back" onClick={() => go('daily/full')}>→ לתרגול המפורט</button>
       <h1>{plan.title_he}</h1>
       {plan.source_he && <p className="small muted">{plan.source_he}</p>}
       <div className="why-box"><b>שבוע {week.week} מתוך {plan.weeks.length}</b> · מטרה: {rich(week.goal_he)}<br /><span className="small">{rich(week.note_he)}</span></div>
