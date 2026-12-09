@@ -50,7 +50,7 @@ function Row({ x, st }: { x: Song; st: State }) {
   const d = pieceDone(st, x);
   return (
     <button className="lesson-row open" onClick={() => go('songs/' + x.id)}>
-      <span className="lr-badge">{d >= MASTERED ? '✅' : x.kind === 'song' ? '🎸' : '🎼'}</span>
+      <span className="lr-badge">{d >= MASTERED ? '✅' : x.kind === 'song' ? '🎸' : x.kind === 'exercise' ? '🎯' : '🎼'}</span>
       <span className="lr-title"><bdi>{x.title}</bdi><br /><small className="muted">{x.artist}{x.level ? ` · רמה ${x.level}` : ''}{d > 0 ? ` · ${Math.round(d * 100)}% מצליח` : ''}</small>
         {d > 0 && <span className="pc-progress small-bar"><span style={{ width: `${d * 100}%` }} /></span>}
       </span>
@@ -64,6 +64,7 @@ export function SongList() {
   const byLevel = (a: Song, b: Song) => (a.level ?? 9) - (b.level ?? 9);
   const songs = SONGS.filter((x) => x.kind === 'song').sort(byLevel);
   const pieces = SONGS.filter((x) => x.kind === 'piece').sort(byLevel);
+  const exercises = SONGS.filter((x) => x.kind === 'exercise').sort(byLevel);
   const lv = playerLevel(SONGS.filter((x) => x.level && x.status === 'verified').map((x) => ({ level: x.level!, done: pieceDone(st, x) })));
   return (
     <div className="screen">
@@ -82,6 +83,9 @@ export function SongList() {
       <h3 className="section-title">🎼 יצירות לגיטרה (טאב מלא)</h3>
       <p className="muted small">כל יצירה כתובה במלואה, לפי סדר הנגינה, עם בדיקת נגינה תיבה-תיבה.</p>
       {pieces.map((x) => <Row key={x.id} x={x} st={st} />)}
+      <h3 className="section-title">🎯 תרגילים מסרטונים</h3>
+      <p className="muted small">סולמות ורצפים מסרטוני שיעור ששלחת – עם טאב מלא ובדיקה במיקרופון.</p>
+      {exercises.map((x) => <Row key={x.id} x={x} st={st} />)}
     </div>
   );
 }
