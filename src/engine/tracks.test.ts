@@ -38,7 +38,8 @@ describe('guitar program', () => {
     }
   });
   it('the Romanza page is well-formed', () => {
-    for (const s of SONGS) { checkBlocks(s.blocks, s.id); expect(s.sources.length, s.id).toBeGreaterThan(0); }
+    // Songs and pieces name their sources; the app's own exercises (artist "תרגיל") have none to name.
+    for (const s of SONGS) { checkBlocks(s.blocks, s.id); if (s.artist !== 'תרגיל') expect(s.sources.length, s.id).toBeGreaterThan(0); }
   });
   it('strum patterns keep the hand moving (downs on the beat grid, ups between)', () => {
     for (const [id, st] of Object.entries(STRUMS)) {
