@@ -11,6 +11,7 @@ import { Glossary } from './screens/Glossary';
 import { DailyView } from './screens/Daily';
 import { PlanView } from './screens/PlanView';
 import { PlacementView, ProgramHome, ProgressView, CoachView, SessionView, TrackView } from './screens/Program';
+import { PracticeSheet } from './screens/PracticeSheet';
 import { EasyDaily } from './screens/EasyDaily';
 import { MyTabs } from './screens/MyTabs';
 import { SongList, SongView } from './screens/Songs';
@@ -106,6 +107,7 @@ export default function App() {
   else if (page === 'glossary') body = <Glossary key={arg ?? ''} id={arg} />;
   else if (page === 'daily' && arg === 'full') body = <DailyView />;
   else if (page === 'daily') body = <EasyDaily />;
+  else if (page === 'sheet') body = <PracticeSheet />;
   else if (page === 'pp' && arg) body = <PlanView key={arg} id={arg} />;
   else if (page === 'plan') {
     body = arg === 's' && arg2 ? <SessionView key={arg2} id={arg2} /> : arg === 't' && arg2 ? <TrackView key={arg2} id={arg2 as TrackId} />
@@ -122,7 +124,7 @@ export default function App() {
       {page !== 'lesson' && page !== 'review' && (
         <nav className="tabbar">
           {NAV.map(([p, icon, label]) => (
-            <button key={p} className={(page ?? '') === p || (p === '' && page === 'track') || (p === 'daily' && (page === 'songs' || page === 'plan' || page === 'pp' || page === 'mytabs')) ? 'on' : ''} onClick={() => go(p)}>
+            <button key={p} className={(page ?? '') === p || (p === '' && page === 'track') || (p === 'daily' && (page === 'songs' || page === 'plan' || page === 'pp' || page === 'mytabs' || page === 'sheet')) ? 'on' : ''} onClick={() => go(p)}>
               <span>{icon}</span><small>{label}</small>
             </button>
           ))}

@@ -39,6 +39,10 @@ export function EasyDaily() {
     <div className="screen">
       <h1>🎸 התרגול של היום</h1>
       <p className="muted small">קצת מכל דבר, בלי סדר קבוע – כשעה. {done}/{SLOTS.length} עשית היום.</p>
+      <button className="lesson-row open" onClick={() => go('sheet')}>
+        <span className="lr-badge">📝</span>
+        <span className="lr-title">דף תרגול – מה להוריד לדף<br /><small className="muted">סדר הסולמות, הפריטות בדיוק (איזה מיתר, איזו אצבע), אקורדים ותוכנית ל-3 ימים · אפשר להדפיס</small></span>
+      </button>
       {SLOTS.map((slot) => {
         const pick = pickFor(st, slot, e.offset[slot.id] ?? 0);
         const isDone = e.done.includes(slot.id);
