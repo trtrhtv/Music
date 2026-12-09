@@ -39,3 +39,14 @@ describe('public-domain pieces', () => {
     }
   });
 });
+
+describe('playing along', () => {
+  it('knows the column of every moment it plays', async () => {
+    const { tabColumns } = await import('../audio/tabPlayer');
+    for (const p of [PIECE_TARREGA, PIECE_BACH, PIECE_SHOT]) {
+      const cols = tabColumns(p.lines);
+      expect(cols).toHaveLength(parseTab(p.lines).length);
+      for (const c of cols) expect(p.lines.some((l) => /\d/.test(l[c]))).toBe(true);
+    }
+  });
+});

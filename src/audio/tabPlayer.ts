@@ -16,6 +16,13 @@ export function parseTab(lines: string[]): number[][] {
   return [...at.entries()].sort((a, b) => a[0] - b[0]).map(([, notes]) => notes);
 }
 
+/** The column (character position) of each moment parseTab returns, in the same order. */
+export function tabColumns(lines: string[]): number[] {
+  const at = new Set<number>();
+  for (const line of lines) for (let x = 0; x < line.length; x++) if (/\d/.test(line[x]) && !(x > 0 && /\d/.test(line[x - 1]))) at.add(x);
+  return [...at].sort((a, b) => a - b);
+}
+
 /**
  * Plays a tab with even spacing: `sub` notes per beat at `bpm` (2 = eighths, 3 = triplets).
  * Notes are scheduled a little ahead, so stopping is quick. Reports the moment being played.

@@ -460,7 +460,7 @@ textarea.note { width: 100%; box-sizing: border-box; background: var(--card); co
 .tf-scroll-how { flex-basis: 100%; }
 .tab-chords { color: var(--accent, #7c5cff); font-weight: 700; }
 .tf-section { font-weight: 700; font-size: 0.9rem; padding-inline: 4px; }
-.tf-rows { display: flex; flex-direction: column; gap: 8px; }
+.tf-rows { display: flex; flex-direction: column; gap: 8px; position: relative; }
 /* The scroll controls stay on screen while the tab moves under them. */
 .tf-scroll { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: 4px 0; flex-wrap: wrap; align-items: center; }
 .tab-full .tab { margin: 0; }
@@ -510,3 +510,5 @@ textarea.note { width: 100%; box-sizing: border-box; background: var(--card); co
 .pc-bar.bad { background: var(--bad); border-color: var(--bad); color: white; }
 .pc-bar.now { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .song-sec { border-top: 1px solid var(--line); padding: 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.tab-now { background: var(--accent2); color: #1a1205; border-radius: 3px; font-weight: 700; }
+.tab-now-text { flex-basis: 100%; }
