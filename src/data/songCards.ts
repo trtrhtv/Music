@@ -76,7 +76,7 @@ function card(c: CardSpec): Song & { sections: Section[] } {
   return {
     id: c.id, title: c.title, artist: c.artist, kind: 'song', status: 'verified', key: c.key, capo: c.capo, level: c.level,
     how: c.pick ? `פריטה באצבעות, ${c.bpm} BPM` : `${strum.name}, ${c.bpm} BPM`, blocks, sources: [ug(`${c.title} ${c.artist}`), yt(`${c.artist} ${c.title}`)], sections: c.sections,
-    pickTab: pt ?? undefined,
+    pickTab: pt ?? undefined, rhythm: strum.rhythm, bpm: c.bpm,
   };
 }
 

@@ -15,7 +15,7 @@ function chordEx(c: { id: string; title: string; level: number; key: string; how
   const st = STRUMS[c.strum];
   return {
     id: c.id, title: c.title, artist: 'תרגיל', kind: 'exercise', cat: 'chords', status: 'verified', key: c.key, level: c.level,
-    how: `${st.name}, ${c.bpm} BPM`, sections: c.sections, sources: [],
+    how: `${st.name}, ${c.bpm} BPM`, sections: c.sections, sources: [], rhythm: st.rhythm, bpm: c.bpm,
     blocks: [
       p(c.how),
       { t: 'chords', items: names.map((n) => ({ name: n, frets: CH[n] })) },

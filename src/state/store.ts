@@ -72,7 +72,9 @@ export interface State {
   /** Full pieces: the bars played cleanly (checked by ear or marked by the player), with the date. */
   pieceBars: Record<string, Record<number, string>>;
   /** The simple daily practice: today's date, how many times each slot was swapped, and the slots done. */
-  easy: { date: string; offset: Record<string, number>; done: string[] };
+  easy: { date: string; offset: Record<string, number>; done: string[]; picks?: Record<string, string> };
+  /** What was done in the simple daily practice, day by day (kept). */
+  easyLog: { date: string; slot: string; id: string }[];
   prog: {
     placed: boolean;
     stage: Record<TrackId, number>;
@@ -107,12 +109,13 @@ const fresh = (): State => ({
   myTabs: [],
   pieceBars: {},
   easy: { date: '', offset: {}, done: [] },
+  easyLog: [],
   prog: { placed: false, stage: { tech: 1, rhythm: 1, neck: 1, finger: 1 }, passes: {}, bpm: {}, sessions: {}, journal: [], heard: [], coachSeen: '', tempo: {} },
 });
 
 /** Fills in fields added after the data was saved. */
 const withDefaults = (saved: Partial<State>): State =>
-  ({ ...fresh(), ...saved, prog: { ...fresh().prog, ...saved.prog }, prefs: { ...fresh().prefs, ...saved.prefs }, daily: { ...fresh().daily, ...saved.daily }, plans: { ...saved.plans }, myTabs: saved.myTabs ?? [], pieceBars: { ...saved.pieceBars }, easy: saved.easy ?? { date: '', offset: {}, done: [] } });
+  ({ ...fresh(), ...saved, prog: { ...fresh().prog, ...saved.prog }, prefs: { ...fresh().prefs, ...saved.prefs }, daily: { ...fresh().daily, ...saved.daily }, plans: { ...saved.plans }, myTabs: saved.myTabs ?? [], pieceBars: { ...saved.pieceBars }, easy: saved.easy ?? { date: '', offset: {}, done: [] }, easyLog: saved.easyLog ?? [] });
 
 function load(): State {
   try {
@@ -396,12 +399,28 @@ export function markPieceBars(id: string, bars: number[], ok = true) {
 }
 
 /** Today's state of the simple daily practice (a new day starts fresh). */
-export const easyToday = (s: State) => (s.easy.date === today() ? s.easy : { date: today(), offset: {}, done: [] as string[] });
-export function easySwap(slot: string) {
-  update((s) => { const e = easyToday(s); return { ...s, easy: { ...e, offset: { ...e.offset, [slot]: (e.offset[slot] ?? 0) + 1 }, done: e.done.filter((d) => d !== slot) } }; });
+export const easyToday = (s: State) => (s.easy.date === today() ? s.easy : { date: today(), offset: {}, done: [] as string[], picks: {} as Record<string, string> });
+/** Keeps today's picks, so leaving the screen and coming back shows the same things. */
+export function easyKeepPicks(picks: Record<string, string>) {
+  update((s) => { const e = easyToday(s); return { ...s, easy: { ...e, picks: { ...picks, ...e.picks } } }; });
 }
-export function easyDone(slot: string) {
-  update((s) => { const e = easyToday(s); const done = e.done.includes(slot) ? e.done.filter((d) => d !== slot) : [...e.done, slot]; return { ...s, days: touchDay(s), easy: { ...e, done } }; });
+/** "Something else": a new pick for one slot (what was done there stays in the log). */
+export function easySwap(slot: string) {
+  update((s) => {
+    const e = easyToday(s);
+    const picks = { ...e.picks };
+    delete picks[slot];
+    return { ...s, easy: { ...e, picks, offset: { ...e.offset, [slot]: (e.offset[slot] ?? 0) + 1 }, done: e.done.filter((d) => d !== slot) } };
+  });
+}
+export function easyDone(slot: string, id: string) {
+  update((s) => {
+    const e = easyToday(s);
+    const was = e.done.includes(slot);
+    const done = was ? e.done.filter((d) => d !== slot) : [...e.done, slot];
+    const log = was ? s.easyLog.filter((l) => !(l.date === e.date && l.slot === slot && l.id === id)) : [...s.easyLog, { date: e.date, slot, id }];
+    return { ...s, days: touchDay(s), easy: { ...e, done }, easyLog: log };
+  });
 }
 
 export function deleteMyTab(id: string) {

@@ -38,7 +38,7 @@ export function SongView({ id }: { id: string }) {
       </div>
       <Blocks blocks={s.blocks} />
       {tab && !s.sections && <PieceCheck id={s.id} lines={tab.lines} bars={tab.bars} />}
-      {s.sections && <SongCheck id={s.id} sections={s.sections} capo={s.capo} pickTab={s.pickTab} />}
+      {s.sections && <SongCheck id={s.id} sections={s.sections} capo={s.capo} pickTab={s.pickTab} rhythm={s.rhythm} bpm={s.bpm} />}
       {s.sources.length > 0 && <>
         <h3 className="section-title">מקורות וטאב מלא</h3>
         <Blocks blocks={[{ t: 'links', items: s.sources }]} />

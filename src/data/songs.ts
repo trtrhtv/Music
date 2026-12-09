@@ -24,6 +24,9 @@ export interface Song {
   sections?: Section[];
   /** Fingerpicked song cards: the practice picking tab, and its bar numbers per section. */
   pickTab?: { lines: string[]; sections: number[][] };
+  /** Strummed songs and chord exercises: the rhythm and tempo the full playing check listens for. */
+  rhythm?: import('../audio/rhythm').Rhythm;
+  bpm?: number;
   key: string;
   capo?: number;
   how: string; // strum / fingerpick summary
