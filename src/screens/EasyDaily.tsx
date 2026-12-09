@@ -3,8 +3,8 @@ import { MyTabsButton, PiecesButton } from '../components/WholePiece';
 import { SONGS, type Song } from '../data/songs';
 import { MASTERED, playerLevel } from '../engine/pieceCheck';
 import { go } from '../router';
-import { useEffect } from 'react';
-import { easyDone, easyKeepPicks, easySwap, easyToday, today, useStore, type State } from '../state/store';
+import { useEffect, useState } from 'react';
+import { easyChoose, easyDone, easyExtra, easyKeepPicks, easySwap, easyToday, today, useStore, type State } from '../state/store';
 import { SONG_BY_ID } from '../data/songs';
 import { pieceDone } from './Songs';
 
@@ -33,7 +33,64 @@ export function pickFor(st: State, slot: Slot, offset: number, date = today()) {
   return pool.length ? pool[(hash(date + slot.id) + offset) % pool.length] : null;
 }
 
+const KIND_NAMES: Record<Song['kind'], string> = { exercise: '🎯 סולמות ותרגילים', song: '🎸 שירים', piece: '🎼 יצירות' };
+
+/** The collection to choose from: easiest first, with how much of each is already played. */
+function Chooser({ items, current, onPick, st }: { items: Song[]; current?: string; onPick: (id: string) => void; st: State }) {
+  const groups = (['exercise', 'song', 'piece'] as const).map((k) => [k, items.filter((x) => x.kind === k).sort((a, b) => (a.level ?? 9) - (b.level ?? 9))] as const).filter(([, v]) => v.length);
+  return (
+    <div className="chooser">
+      {groups.map(([k, list]) => (
+        <div key={k}>
+          {groups.length > 1 && <div className="small muted">{KIND_NAMES[k]}</div>}
+          {list.map((x) => {
+            const d = pieceDone(st, x);
+            return (
+              <button key={x.id} className={`chooser-item ${x.id === current ? 'on' : ''}`} onClick={() => onPick(x.id)}>
+                <bdi>{x.title}</bdi>
+                <small className="muted">{x.level ? ` · רמה ${x.level}` : ''}{d > 0 ? ` · ${Math.round(d * 100)}%` : ''}{d >= MASTERED ? ' ✅' : ''}</small>
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One practice card: what to play, open it, swap it, choose from the collection, done, a timer. */
+function Card({ k, icon, title, min, hint, pick, done, pool, onSwap, onChoose, onRemove, st }: {
+  k: string; icon: string; title: string; min: number; hint: string; pick: Song | null; done: boolean; pool: Song[];
+  onSwap?: () => void; onChoose: (id: string) => void; onRemove?: () => void; st: State;
+}) {
+  const [choosing, setChoosing] = useState(false);
+  const d = pick ? pieceDone(st, pick) : 0;
+  return (
+    <div className={`daily-row easy-card ${done ? 'done' : ''}`}>
+      <div className="dr-head">
+        <button className="dr-check" onClick={() => pick && easyDone(k, pick.id)} aria-label={done ? 'בטל סימון' : 'סמן שעשיתי'}>{done ? '✓' : ''}</button>
+        <button className="dr-main" onClick={() => pick && go('songs/' + pick.id)}>
+          <span className="dr-cat">{icon} {title} · {min} דק'</span>
+          <span className="dr-title"><bdi>{pick?.title ?? '—'}</bdi></span>
+          <span className="small muted">{pick ? `${pick.how}${d > 0 ? ` · ${Math.round(d * 100)}% מצליח` : ''}` : ''}</span>
+        </button>
+      </div>
+      <p className="small muted">{hint}</p>
+      <div className="row tight wrap">
+        {pick && <button className="btn small primary" onClick={() => go('songs/' + pick.id)}>פתח ←</button>}
+        {onSwap && <button className="btn small ghost" onClick={onSwap}>🔀 משהו אחר</button>}
+        <button className={`btn small ${choosing ? 'primary' : 'ghost'}`} onClick={() => setChoosing(!choosing)}>📚 בחר מהאוסף</button>
+        <button className="btn small ghost" onClick={() => pick && easyDone(k, pick.id)}>{done ? 'בטל ✓' : '✓ עשיתי'}</button>
+        {onRemove && <button className="btn small ghost" onClick={onRemove}>✕ הסר</button>}
+      </div>
+      {choosing && <Chooser items={pool} current={pick?.id} st={st} onPick={(id) => { onChoose(id); setChoosing(false); }} />}
+      <Timer minutes={min} />
+    </div>
+  );
+}
+
 export function EasyDaily() {
+  const [adding, setAdding] = useState(false);
   const st = useStore();
   const e = easyToday(st);
   const done = SLOTS.filter((s) => e.done.includes(s.id)).length;
@@ -61,30 +118,18 @@ export function EasyDaily() {
         <span className="lr-badge">📝</span>
         <span className="lr-title">דף תרגול – מה להוריד לדף<br /><small className="muted">סדר הסולמות, הפריטות בדיוק (איזה מיתר, איזו אצבע), אקורדים ותוכנית ל-3 ימים · אפשר להדפיס</small></span>
       </button>
-      {SLOTS.map((slot) => {
-        const pick = picks[slot.id];
-        const isDone = e.done.includes(slot.id);
-        const d = pick ? pieceDone(st, pick) : 0;
-        return (
-          <div key={slot.id} className={`daily-row easy-card ${isDone ? 'done' : ''}`}>
-            <div className="dr-head">
-              <button className="dr-check" onClick={() => pick && easyDone(slot.id, pick.id)} aria-label={isDone ? 'בטל סימון' : 'סמן שעשיתי'}>{isDone ? '✓' : ''}</button>
-              <button className="dr-main" onClick={() => pick && go('songs/' + pick.id)}>
-                <span className="dr-cat">{slot.icon} {slot.title} · {slot.min} דק'</span>
-                <span className="dr-title"><bdi>{pick?.title ?? '—'}</bdi></span>
-                <span className="small muted">{pick ? `${pick.how}${d > 0 ? ` · ${Math.round(d * 100)}% מצליח` : ''}` : ''}</span>
-              </button>
-            </div>
-            <p className="small muted">{slot.hint}</p>
-            <div className="row tight wrap">
-              {pick && <button className="btn small primary" onClick={() => go('songs/' + pick.id)}>פתח ←</button>}
-              <button className="btn small ghost" onClick={() => easySwap(slot.id)}>🔀 משהו אחר</button>
-              <button className="btn small ghost" onClick={() => pick && easyDone(slot.id, pick.id)}>{isDone ? 'בטל ✓' : '✓ עשיתי'}</button>
-            </div>
-            <Timer minutes={slot.min} />
-          </div>
-        );
-      })}
+      {SLOTS.map((slot) => (
+        <Card key={slot.id} k={slot.id} icon={slot.icon} title={slot.title} min={slot.min} hint={slot.hint} st={st}
+          pick={picks[slot.id]} done={e.done.includes(slot.id)} pool={SONGS.filter(slot.pool)}
+          onSwap={() => easySwap(slot.id)} onChoose={(id) => easyChoose(slot.id, id)} />
+      ))}
+      {(e.extra ?? []).map((id) => SONG_BY_ID[id] && (
+        <Card key={id} k={`x:${id}`} icon="➕" title="עוד תרגול" min={10} hint="תרגול שהוספת להיום." st={st}
+          pick={SONG_BY_ID[id]} done={e.done.includes(`x:${id}`)} pool={SONGS}
+          onChoose={(nid) => { easyExtra(id, false); easyExtra(nid); }} onRemove={() => easyExtra(id, false)} />
+      ))}
+      <button className={`btn wide ${adding ? 'primary' : 'ghost'}`} onClick={() => setAdding(!adding)}>➕ עוד תרגול להיום</button>
+      {adding && <Chooser items={SONGS.filter((x) => x.status === 'verified')} st={st} onPick={(id) => { easyExtra(id); setAdding(false); }} />}
       {done === SLOTS.length && <p className="ok-text">🎉 סיימת להיום! רוצה עוד? לחץ "משהו אחר" בכל כרטיס, או נגן חופשי.</p>}
       {days.length > 0 && (
         <section>

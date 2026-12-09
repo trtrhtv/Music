@@ -72,7 +72,7 @@ export interface State {
   /** Full pieces: the bars played cleanly (checked by ear or marked by the player), with the date. */
   pieceBars: Record<string, Record<number, string>>;
   /** The simple daily practice: today's date, how many times each slot was swapped, and the slots done. */
-  easy: { date: string; offset: Record<string, number>; done: string[]; picks?: Record<string, string> };
+  easy: { date: string; offset: Record<string, number>; done: string[]; picks?: Record<string, string>; extra?: string[] };
   /** What was done in the simple daily practice, day by day (kept). */
   easyLog: { date: string; slot: string; id: string }[];
   prog: {
@@ -411,6 +411,18 @@ export function easySwap(slot: string) {
     const picks = { ...e.picks };
     delete picks[slot];
     return { ...s, easy: { ...e, picks, offset: { ...e.offset, [slot]: (e.offset[slot] ?? 0) + 1 }, done: e.done.filter((d) => d !== slot) } };
+  });
+}
+/** Choose exactly what to play in a slot, from the collection. */
+export function easyChoose(slot: string, id: string) {
+  update((s) => { const e = easyToday(s); return { ...s, easy: { ...e, picks: { ...e.picks, [slot]: id }, done: e.done.filter((d) => d !== slot) } }; });
+}
+/** An extra card for today (anything from the collection), or take one away. */
+export function easyExtra(id: string, add = true) {
+  update((s) => {
+    const e = easyToday(s);
+    const extra = (e.extra ?? []).filter((x) => x !== id);
+    return { ...s, easy: { ...e, extra: add ? [...extra, id] : extra, done: add ? e.done : e.done.filter((d) => d !== `x:${id}`) } };
   });
 }
 export function easyDone(slot: string, id: string) {
