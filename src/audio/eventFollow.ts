@@ -21,6 +21,8 @@ const MATCH = 0.6;
 const WRONG_BELOW = 0.3;
 /** How much better a neighbouring note must explain the new sound to call it a wrong fret. */
 const NEAR_MARGIN = 0.15;
+/** The current moment counts when its notes explain this much of the new sound (and nothing explains it clearly better). */
+const ACCEPT = 0.4;
 /** An attack must add at least this share of the sound's energy to be judged at all. */
 const WEAK = 0.03;
 
@@ -110,8 +112,17 @@ export class EventFollower {
     const sNear = Math.max(0, ...near.map((m) => explainedBySet(rise, binHz, [m, m + 12])));
     // (With octaves allowed, G3's series holds G4: when the next moment explains it much better, it's the next one.)
     const nextClearly = sNext >= MATCH && sNext > sCur + 0.2;
-    if (sCur >= MATCH - 0.15 && sNear < sCur + NEAR_MARGIN && !nextClearly) { this.marks[this.pos] = 'ok'; this.pos++; this.onChange(); return; }
+    if (sCur >= ACCEPT && sNear < sCur + NEAR_MARGIN && !nextClearly) { this.marks[this.pos] = 'ok'; this.pos++; this.onChange(); return; }
     if (sNear >= MATCH && sNear >= sCur + NEAR_MARGIN && sNear > sNext) { this.wrongAt.push(this.pos); this.onChange(); return; }
+    // Plucking a string again while it still rings adds little new sound (the note is already there):
+    // when the current moment's notes were played in the last few moments and nothing else is clearly
+    // heard, the attack is that re-pluck.
+    const recent = this.events.slice(Math.max(0, this.pos - 4), this.pos).flat();
+    if (cur.every((n) => recent.includes(n)) && sNext < MATCH) {
+      const heard = attackNote(rise, binHz).midi;
+      const other = !cur.some((n) => (heard - n) % 12 === 0) && explainedBySet(rise, binHz, [heard, heard + 12]) >= MATCH;
+      if (!other) { this.marks[this.pos] = 'ok'; this.pos++; this.onChange(); return; }
+    }
     // A re-struck note of the moment just played (a doubled attack) isn't judged.
     if (sLast >= MATCH && sLast >= sNext) return;
     // The next moment: the current one was skipped.

@@ -39,3 +39,12 @@ describe('fingerpicked songs', () => {
     }
   });
 });
+
+describe('Dust in the Wind picking', () => {
+  it('is 2+5 together, then 3, 4, 2, 5, 3, 4 – on the chord\'s frets', async () => {
+    const { pickBar } = await import('../data/songCards');
+    expect(pickBar('C', 'dust')).toEqual([[[5, 3], [2, 1]], [[3, 0]], [[4, 2]], [[2, 1]], [[5, 3]], [[3, 0]], [[4, 2]]]);
+    // Dm leaves out string 5: the lowest string it sounds (4) plays the bass.
+    expect(pickBar('Dm', 'dust')[0]).toEqual([[4, 0], [2, 3]]);
+  });
+});

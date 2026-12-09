@@ -60,10 +60,10 @@ export function cleanBars(events: { bar: number; events: number[][] }[], marks: 
   let at = 0;
   for (const b of events) {
     const n = b.events.length;
-    // The mic now and then misses a note in a fast run, so one missed note in eight is forgiven;
+    // The mic now and then misses a note in a fast run, so one missed note in a bar of seven or more is forgiven (two from fifteen);
     // a wrong note never is.
     const missed = marks.slice(at, at + n).filter((m) => m !== 'ok').length;
-    const ok = missed <= Math.floor(n / 8);
+    const ok = missed <= Math.floor((n + 1) / 8);
     const wrong = wrongAt.some((w) => w >= at && w < at + n);
     if (ok && !wrong) out.push(b.bar);
     at += n;

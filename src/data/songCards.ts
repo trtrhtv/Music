@@ -16,7 +16,7 @@ const ug = (q: string) => ({ label: 'Ultimate Guitar – הטאב/האקורדי
 const yt = (q: string) => ({ label: 'יוטיוב – להאזנה', url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q) });
 
 /** Fingerpicking patterns for practice (the app's own, not the recording's exact part). */
-export type Pick = 'travis' | 'arpeggio';
+export type Pick = 'travis' | 'arpeggio' | 'dust';
 type Col = [number, number][];
 
 /** One bar (8 eighths) of a picking pattern on a chord shape; string 1 = high e. */
@@ -27,6 +27,15 @@ export function pickBar(name: string, pick: Pick): Col[] {
   const alt: Col = [sounded[1]];
   // Travis: the thumb alternates two bass strings on every beat, the fingers fill in between.
   if (pick === 'travis') return [bass, at(3), alt, at(2), bass, at(3), alt, at(1)].filter((c) => c.length);
+  // Dust in the Wind, as the player described it: strings 2+5 together, then 3, 4, 2, 5, 3, 4 one at a
+  // time – and the next chord starts again with 2+5. Where the shape leaves a string out (Dm has no
+  // string 5), its lowest sounding string takes the bass.
+  if (pick === 'dust') {
+    const s = (n: number): Col => (at(n).length ? at(n) : n >= 4 ? bass : []);
+    return [[...s(5), ...s(2)], s(3), s(4), s(2), s(5), s(3), s(4)]
+      .map((c) => c.filter((x, i) => c.findIndex((y) => y[0] === x[0]) === i))
+      .filter((c) => c.length);
+  }
   // Arpeggio: bass, then up and down the three top strings.
   return [bass, at(3), at(2), at(1), at(2), at(3), alt, at(3)].filter((c) => c.length);
 }
@@ -58,7 +67,7 @@ function card(c: CardSpec): Song & { sections: Section[] } {
     { t: 'table', head: ['חלק', 'אקורדים לפי הסדר'], rows: c.sections.map((s) => [s.name, s.chords.join('  ')]), ltr: [1] },
     { t: 'strum', name: strum.name, rhythm: strum.rhythm, bpm: c.bpm, chords: first.chords.map((n) => CH[n]), chordNames: first.chords, note: `${strum.desc} כאן על האקורדים של "${first.name}".` },
     ...(pt ? [
-      p(`**פריטה לתרגול** – ${c.pick === 'travis' ? 'פריטת "טראוויס": האגודל מחליף בין שני מיתרי בס על כל פעמה, והאצבעות מנגנות ביניהם' : 'ארפג\'ו: בס, ואז למעלה ולמטה על שלושת המיתרים העליונים'}. זו תבנית של האפליקציה על האקורדים של השיר – לא הפריטה המדויקת מההקלטה (היא בקישור). הבדיקה למטה בודקת אותה תו-תו.`),
+      p(`**פריטה לתרגול** – ${c.pick === 'dust' ? 'בכל אקורד: מיתרים 2 ו-5 **ביחד** (בס ומיתר עליון – "צביטה"), ואז אחד-אחד: 3, 4, 2, 5, 3, 4 – והאקורד הבא מתחיל שוב ב-2+5 (מיתר 1 = העליון, 6 = התחתון). כשבאקורד אין מיתר 5 (Dm), הבס עובר למיתר הכי נמוך שבו' : c.pick === 'travis' ? 'פריטת "טראוויס": האגודל מחליף בין שני מיתרי בס על כל פעמה, והאצבעות מנגנות ביניהם' : 'ארפג\'ו: בס, ואז למעלה ולמטה על שלושת המיתרים העליונים'}. ${c.pick === 'dust' ? 'התבנית לפי התיאור שלך.' : 'זו תבנית של האפליקציה על האקורדים של השיר – לא הפריטה המדויקת מההקלטה (היא בקישור).'} הבדיקה למטה בודקת אותה תו-תו.`),
       { t: 'tab' as const, sub: 2, beats: 4, bpm: Math.round(c.bpm * 0.6), title: 'פריטה לתרגול – כל החלקים לפי הסדר', lines: pt.lines, bars: pt.sections.flat() },
     ] : []),
     ...(c.tips?.length ? [list(...c.tips)] : []),
@@ -134,7 +143,7 @@ export const SONG_CARDS = [
     ],
   }),
   card({
-    id: 'dust-in-the-wind', title: 'Dust in the Wind', artist: 'Kansas', level: 3, key: 'C', pick: 'travis', strum: 'ballad', bpm: 98,
+    id: 'dust-in-the-wind', title: 'Dust in the Wind', artist: 'Kansas', level: 3, key: 'C', pick: 'dust', strum: 'ballad', bpm: 98,
     how: 'במקור פריטה באצבעות (פיקינג "טראוויס": האגודל מחליף בסים, האצבעות מעליו). כאן המכה עוזרת לתרגל את החילופים.',
     sections: [
       { name: 'פתיחה', chords: ['C', 'Cmaj7', 'Cadd9', 'C', 'Asus2', 'Asus4', 'Am', 'Asus2'] },
